@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natraj Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',system-ui,sans-serif;background:#2b0a12;color:#fff;padding:0 0 90px;max-width:600px;margin:auto}
+.hero{position:relative;height:380px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#2b0a12);padding:90px 0 12px;text-align:center}
+.hero h1{margin:0;font-family:'Archivo Black',sans-serif;font-size:3rem;letter-spacing:1px;color:#fff;text-shadow:3px 3px 0 #000, -1px -1px 0 #000;line-height:1}
+.hero .sub{margin:6px 0 0;font-family:'Archivo Black',sans-serif;font-size:1.15rem;color:#fff}
+.hero .tag{margin:4px 0 0;color:#e8b84a;font-size:.9rem;letter-spacing:1px}
+h2{font-family:'Archivo Black',sans-serif;color:#e8b84a;font-size:1.4rem;margin:18px 16px 6px;border-bottom:1px solid #e8b84a;padding-bottom:6px;letter-spacing:.5px}
+.card{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 16px;padding:14px;border:1px solid #e8b84a;border-radius:14px;background:#3a1a1a}
+.price{color:#e8b84a;font-weight:700;margin-top:4px}
+.add{background:#e8b84a;color:#000;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:1rem;min-width:90px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{background:#e8b84a;border:0;border-radius:8px;width:36px;height:36px;font-size:1.2rem;font-weight:700}
+input,select{box-sizing:border-box;width:calc(100% - 32px);font:inherit;padding:12px;margin:10px 16px 0;border-radius:10px;border:1px solid #e8b84a;background:#3a1a1a;color:#fff}
+#order{position:fixed;bottom:10px;left:12px;right:12px;height:54px;background:#1f7a45;color:#fff;border:0;border-radius:12px;font-weight:700;font-size:1.05rem}
+.cat-img{width:calc(100% - 32px);height:140px;object-fit:cover;border-radius:12px;margin:12px 16px 0}
+</style></head><body>
+<div class="hero"><img src="hero.jpg"><div class="shade"><h1>NATRAJ</h1><div class="sub">Chole Bhature</div><div class="tag">. Paharganj Wale .</div></div></div>
+<div id="menu"></div>
+<select id="table"><option value="">Table chunein</option><option>1</option><option>2</option><option>3</option><option>4</option><option>Parcel</option></select>
+<input id="cname" placeholder="Aapka naam">
+<button id="order"></button>
+<script>
+const PHONE = "918518842382";
+const MENU = [
+["Specials","chole.jpg", [["Chole Bhature Full (2 pcs)",210],["Chole Bhature Half (1 pc)",160],["Pav Bhaji",165],["Delhi Style Rajma Chawal",195],["Kadhi with Rice",195],["Moong Dal Chilla",140],["Chole Chawal",195],["Vada Pav",60],["Ram Laddu",70],["Fresh Malai Paneer (200 gm)",355]]],
+["Chaats","golgappe.jpg", [["Golgappe Atta",70],["Golgappe Sooji",70],["Papdi Chaat",125],["Bhalla Papdi",125],["Dahi Bhalla",125],["Raj Kachori",125],["Aloo Tikki (2 pcs)",115],["Aloo Chaat",115]]],
+["Snacks","chilla.jpg", [["Chowmein Samosa (per pc)",50],["Samosa (per pc)",40],["Plain Dhokla (per pc)",40],["Paneer Bread Pakoda (per pc)",70],["Dal Kachori with Aloo Sabzi",60]]],
+["Sweets","kachori.jpg", [["Desi Ghee Jalebi (100 gm)",90],["Gulab Jamun",40],["Rasgulla",40],["Rasmalai",50],["Rabdi (100 gm)",80],["Rabdi Falooda",155],["Gajar Halwa (Seasonal)",100]]],
+["Beverages","", [["Sweet Lassi",90],["Kesar Badam Milk (Cold)",90],["Butter Milk (Chaas)",90]]],
+["Extras","", [["Extra Chole",95],["Extra Rajma",95],["Extra Kadhi",95],["Extra Bhature (1 pc)",95],["Extra Pav (2 pc)",65],["Extra Aloo Sabzi",45]]]
+];
+const items = MENU.flatMap(c => c[2]), qty = items.map(() => 0);
+const $ = s => document.querySelector(s);
+let k = 0;
+$("#menu").innerHTML = MENU.map(([c,img,list]) => (img?`<img class="cat-img" src="${img}">`:"") + "<h2>"+c+"</h2>" + list.map(([n,p]) => { const i=k++;
+  return `<div class="card"><div><b>${n}</b><div class="price">₹${p}</div></div><div class="qty" id="c${i}"><button class="add" onclick="ch(${i},1)">+ Add</button></div></div>`;}).join("")).join("");
+const total = () => items.reduce((a,x,i) => a + x[1]*qty[i], 0);
+function ch(i,d){ qty[i]=Math.max(0,qty[i]+d);
+  $("#c"+i).innerHTML = qty[i]==0 ? `<button class="add" onclick="ch(${i},1)">+ Add</button>` : `<button onclick="ch(${i},-1)">−</button><b>${qty[i]}</b><button onclick="ch(${i},1)">+</button>`;
+  bar(); }
+function bar(){ $("#order").textContent = "WhatsApp par Order Karein · ₹" + total(); }
+$("#order").onclick = () => {
+  const t=$("#table").value.trim(), n=$("#cname").value.trim();
+  if(!total()) return alert("Pehle item chunein");
+  if(!t || !n) { $("#table").scrollIntoView(); return alert("Table chunein aur naam likhein"); }
+  const lines = items.map((x,i) => qty[i] ? `${qty[i]} x ${x[0]} = ₹${x[1]*qty[i]}` : "").filter(Boolean);
+  location.href = "https://wa.me/"+PHONE+"?text="+encodeURIComponent(`Naya Order\nTable: ${t}\nNaam: ${n}\n\n${lines.join("\n")}\n\nTotal: ₹${total()}`);
+};
+const tq=new URLSearchParams(location.search).get("table"); if(["1","2","3","4"].includes(tq)) $("#table").value=tq;
+bar();
+</script></body></html>
